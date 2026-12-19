@@ -46,11 +46,11 @@
     }
 
     const W = 760;
-    const H = 290;
-    const padL = 46;
-    const padR = 46;
-    const padT = 26;
-    const padB = 48;
+    const H = 250;
+    const padL = 44;
+    const padR = 44;
+    const padT = 24;
+    const padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const baselineY = padT + plotH;
@@ -68,9 +68,9 @@
       const leftVal = Math.round(yMax * ratio);
       const rightVal = Math.round(100 * ratio);
       gridLines.push(`
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" ${i === 0 ? '' : 'stroke-dasharray="4 4"'} />
-        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${leftVal}</text>
-        <text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" fill="#6366f1">${rightVal}%</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2dcd0" stroke-width="1" ${i === 0 ? '' : 'stroke-dasharray="4 4"'} />
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#645d52" style="font-variant-numeric:tabular-nums">${leftVal}</text>
+        <text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" fill="#234766" style="font-variant-numeric:tabular-nums">${rightVal}%</text>
       `);
     }
 
@@ -99,26 +99,26 @@
       const rects = [];
       if (ok > 0) {
         curY -= hOk;
-        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hOk.toFixed(1)}" rx="2" fill="#10b981" />`);
+        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hOk.toFixed(1)}" rx="2" fill="#21805d" />`);
       }
       if (slow > 0) {
         curY -= hSlow;
-        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hSlow.toFixed(1)}" rx="2" fill="#f59e0b" />`);
+        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hSlow.toFixed(1)}" rx="2" fill="#c88218" />`);
       }
       if (bad > 0) {
         curY -= hBad;
-        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBad.toFixed(1)}" rx="2" fill="#ef4444" />`);
+        rects.push(`<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBad.toFixed(1)}" rx="2" fill="#c4423b" />`);
       }
 
       if (total > 0 && list.length <= 14) {
         rects.push(
-          `<text x="${cx.toFixed(1)}" y="${Math.max(padT - 6, curY - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">${total}</text>`
+          `<text x="${cx.toFixed(1)}" y="${Math.max(padT - 6, curY - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3a342c" style="font-variant-numeric:tabular-nums">${total}</text>`
         );
       }
 
       const showXLabel = i % labelStep === 0 || i === list.length - 1;
       const xText = showXLabel
-        ? `<text x="${cx.toFixed(1)}" y="${baselineY + 18}" text-anchor="middle" font-size="11" fill="#475569">${safeLabel}</text>`
+        ? `<text x="${cx.toFixed(1)}" y="${baselineY + 18}" text-anchor="middle" font-size="11" fill="#575046" style="font-variant-numeric:tabular-nums">${safeLabel}</text>`
         : '';
 
       const titleText = total > 0
@@ -144,12 +144,12 @@
         const py = baselineY - (acc / 100) * plotH;
         activePath.push(`${cx.toFixed(1)},${py.toFixed(1)}`);
         lineDots.push(
-          `<circle cx="${cx.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" pointer-events="none" />`
+          `<circle cx="${cx.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="#fdfcf9" stroke="#234766" stroke-width="2.2" pointer-events="none" />`
         );
       } else if (activePath.length > 0) {
         if (activePath.length >= 2) {
           lineSegments.push(
-            `<polyline fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${activePath.join(' ')}" pointer-events="none" />`
+            `<polyline fill="none" stroke="#234766" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${activePath.join(' ')}" pointer-events="none" />`
           );
         }
         activePath = [];
@@ -157,7 +157,7 @@
     }
     if (activePath.length >= 2) {
       lineSegments.push(
-        `<polyline fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${activePath.join(' ')}" pointer-events="none" />`
+        `<polyline fill="none" stroke="#234766" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${activePath.join(' ')}" pointer-events="none" />`
       );
     }
 
@@ -175,8 +175,8 @@
           ${bars.join('')}
           ${lineSegments.join('')}
           ${lineDots.join('')}
-          <text x="${padL}" y="14" font-size="11" fill="#64748b">題數</text>
-          <text x="${W - padR}" y="14" text-anchor="end" font-size="11" fill="#6366f1">正確率</text>
+          <text x="${padL}" y="13" font-size="11" fill="#645d52">題數</text>
+          <text x="${W - padR}" y="13" text-anchor="end" font-size="11" fill="#234766">正確率</text>
         </svg>
       </div>
     `;

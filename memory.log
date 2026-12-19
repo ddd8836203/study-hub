@@ -2,7 +2,7 @@
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
-- **最新里程碑**：`Ian` 顯示名稱統一改為 `Lan` ＋ `sessionStorage` 快取鍵綁定 `ASSET_VERSION`（`?v=20261219_7`，保留 `id: 'ian'` 與 `lan`/`ian`/`hugo_bro` 別名合併零變動）｜前項：新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）
+- **最新里程碑**：分支 `feat/ui-polish` 完成 **Warm Archival Study Ledger** 去 AI 味精修（`?v=20261219_8`，待確認合併 `main`；還原 Tag：`pre-ui-polish`）｜前項：`Ian` 改名 `Lan` ＋ `ASSET_VERSION` 快取鍵（`?v=20261219_7`）
 - **禁止回退清單**：
   - 嚴禁加入任何 Firebase RTDB 寫入呼叫（`PUT`/`POST`/`PATCH`/`DELETE`）
   - 嚴禁導入外部 CDN 腳本或樣式
@@ -16,6 +16,7 @@
 - [#MEM-01] 2026-12-19 可行性盤點完成並由使用者確認規格，啟動 P0~P5 全自動建置。
 - [#MEM-02] 2026-12-19 P0~P5 全線結案驗收通過（`?v=20261219_3`）與 Live RTDB 實測數據紀錄。
 - [#MEM-03] 2026-12-19 新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）與三情境 E2E 驗收紀錄。
+- [#MEM-04] 2026-12-19 安裝 `.agents/skills/`（3+1）並於 `feat/ui-polish` 試跑 `study-hub` 去 AI 味精修（`?v=20261219_8`）。
 
 ---
 
@@ -38,3 +39,9 @@
 - **雙層白名單隔離**：新增 `ACCESS_GROUPS.hm72k`（7 位學員：`hugo, ian, enoch, henry, margaret, ben, doo`；6 站／7 流：`g5, g2, exam`），網路層與聚合層同步阻斷 `rex`、`Lucas`、`lucas`、`g6_`、`g1_`、`test*`；家長端右上新增「🔗 群組連結」一鍵複製按鈕。
 - **Bug 修復**：Browser 實測抓出 `[hidden]` 被 `display: flex/inline-flex/grid` 覆寫之視覺殘留，於 `style.css` 置頂補上 `[hidden] { display: none !important; }`（版本號 `?v=20261219_5`）。
 - **驗收結果**：`verify_static.js` 與 `verify_engine.js --live`（10/10）全數 PASS；Browser 實測 `?g=hm72k`（桌機＋手機 `0` Console Error、`0` 失敗請求、`0` 網路外洩、`0` 溢位、`6` 站／`7` 人完全隔離）、`?g=invalid999`（`0` Firebase 請求、僅顯示無效連結頁）與 `/` 家長模式（`14` 站正常）全數 PASS。
+
+### [#MEM-04] 2026-12-19 設計 Skills 導入與 `feat/ui-polish` 去 AI 味試跑（`?v=20261219_8`）
+- 於 `/Users/shun/AI/.agents/skills/` 安裝 `impeccable`、`web-design-guidelines`、`frontend-design` 與客製 `taiwan-edu-ui`。
+- 依 Before 截圖審計完成 Warm Archival 改版（`style.css`、`icon.svg`、`index.html`、`js/charts.js` 與 `js/app.js` 兩處 `<span>` 保留 SVG 微調）。
+- **雙軌驗收**：`verify_static.js` 與 `verify_engine.js` 全數 PASS（exit `0`）；After Browser 實測 Console `0` Error、桌機 `1280×900` 趨勢圖 X 軸完整於首屏顯示（`y=885.9px`）、手機 `390×844` 篩選列縮短約 `100px`（`467px → 367px`）且雙解析度零水平溢位、明細 `<dialog>` 開關與 `?g=hm72k` 隔離皆通過。
+- **尚未推播／合併**：僅本地提交於 `feat/ui-polish`，`main` 保留 `pre-ui-polish` Tag，待使用者檢視報告拍板。

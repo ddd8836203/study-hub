@@ -585,7 +585,12 @@
     el.otherAccountsPanel.hidden = true;
 
     const visibleCount = cfg.SITES.filter((s) => group.grades.includes(s.grade)).length;
-    el.sitesSectionTitle.textContent = `🚀 學習網站入口（${visibleCount} 站）`;
+    const titleSpan = el.sitesSectionTitle.querySelector('span');
+    if (titleSpan) {
+      titleSpan.textContent = `學習網站入口（${visibleCount} 站）`;
+    } else {
+      el.sitesSectionTitle.textContent = `學習網站入口（${visibleCount} 站）`;
+    }
 
     for (const btn of el.gradeFilterPills.querySelectorAll('.pill')) {
       const gId = btn.dataset.grade;
@@ -620,11 +625,20 @@
     const targetUrl = `${baseUrl}?g=hm72k`;
 
     const done = () => {
-      const oldText = el.copyGroupLinkBtn.textContent;
-      el.copyGroupLinkBtn.textContent = '✅ 已複製';
-      setTimeout(() => {
-        el.copyGroupLinkBtn.textContent = oldText;
-      }, 2000);
+      const labelSpan = el.copyGroupLinkBtn.querySelector('span');
+      if (labelSpan) {
+        const oldText = labelSpan.textContent;
+        labelSpan.textContent = '已複製連結';
+        setTimeout(() => {
+          labelSpan.textContent = oldText;
+        }, 2000);
+      } else {
+        const oldText = el.copyGroupLinkBtn.textContent;
+        el.copyGroupLinkBtn.textContent = '已複製連結';
+        setTimeout(() => {
+          el.copyGroupLinkBtn.textContent = oldText;
+        }, 2000);
+      }
     };
 
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
