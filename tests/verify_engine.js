@@ -102,7 +102,7 @@ async function runOfflineTests() {
     assert.deepStrictEqual(engine.normalizeResult({ res: 'unknown_xyz' }), { state: 'bad', isCorrect: false });
   });
 
-  await test('normalizeUserId: 合併 Lucas/lucas、Lan->Ian、分類 primary/other/test', () => {
+  await test('normalizeUserId: 合併 Lucas/lucas、Lan/ian->Lan、分類 primary/other/test', () => {
     const lucas1 = engine.normalizeUserId('Lucas', cfg);
     const lucas2 = engine.normalizeUserId('lucas', cfg);
     assert.strictEqual(lucas1.id, 'lucas');
@@ -112,7 +112,7 @@ async function runOfflineTests() {
 
     const ian = engine.normalizeUserId('Lan', cfg);
     assert.strictEqual(ian.id, 'ian');
-    assert.strictEqual(ian.name, 'Ian');
+    assert.strictEqual(ian.name, 'Lan');
     assert.strictEqual(ian.group, 'primary');
 
     const enoch = engine.normalizeUserId('Enoch', cfg);

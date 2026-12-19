@@ -81,7 +81,7 @@ check(
   JSON.stringify(primaryIds) === JSON.stringify(['rex', 'hugo', 'ian', 'lucas']),
   `釘選主要學員順序正確: ${primaryIds.join(', ')}`
 );
-check(cfg.ALIAS_MAP.lan && cfg.ALIAS_MAP.lan.id === 'ian', '別名 lan 映射至 ian (Ian)');
+check(cfg.ALIAS_MAP.lan && cfg.ALIAS_MAP.lan.id === 'ian', '別名 lan 映射至 ian (Lan)');
 check(cfg.ALIAS_MAP.lucas && cfg.ALIAS_MAP.lucas.id === 'lucas', '別名 lucas 映射至 lucas (Lucas)');
 const grp = cfg.ACCESS_GROUPS && cfg.ACCESS_GROUPS.hm72k;
 check(Boolean(grp), '群組設定 ACCESS_GROUPS.hm72k 存在');

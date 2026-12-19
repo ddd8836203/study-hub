@@ -25,11 +25,11 @@
 - 英文檢定：`cambridge-ket-island` (`ket_prep_v1_logs` 尚未寫入資料時靜默顯示 0)
 
 ### [#MAN-02] 學員帳號分群清單
-- 釘選主要學員：`Rex` (`rex`)、`Hugo` (`hugo`)、`Ian` (`Lan` / `lan` / `ian` / `hugo_bro`)、`Lucas` (`Lucas` / `lucas`)
+- 釘選主要學員：`Rex` (`rex`)、`Hugo` (`hugo`)、`Lan` (`Lan` / `lan` / `ian` / `hugo_bro`)、`Lucas` (`Lucas` / `lucas`)
 - 其他小朋友（預設收折）：`Enoch`、`Henry`、`Margaret`、`Ben`、`Doo` 及未來偵測到的其他非測試帳號
 - 測試帳號（預設隱藏）：符合 `/^(test\d*|verify.*|demo.*)$/i`
 
 ### [#MAN-03] 群組專屬網址設定（`?g=hm72k`）
 - 群組代碼：`hm72k`（標題「五・二年級學習儀表板」）
-- 允許學員（7 位）：`Hugo`、`Ian`（`Lan`）、`Enoch`、`Henry`、`Margaret`、`Ben`、`Doo`（排除 `Rex`、`Lucas` 與測試帳號）
+- 允許學員（7 位）：`Hugo`、`Lan`（內部鍵 `ian`）、`Enoch`、`Henry`、`Margaret`、`Ben`、`Doo`（排除 `Rex`、`Lucas` 與測試帳號）
 - 允許站點（6 站／7 條資料流）：五上國語、五上數學、五上自然＆社會、二上國語、二上數學、劍橋英檢 KET
