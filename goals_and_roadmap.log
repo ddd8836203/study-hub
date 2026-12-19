@@ -1,0 +1,31 @@
+# 家庭學習總控台 (`study-hub`) — 長期願景與路線圖 (`goals_and_roadmap.log`)
+
+## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
+- **最後更新日期**：2026-12-19
+- **當前階段**：`P0 ~ P5` 全數驗收結案（`?v=20261219_3`，待使用者確認後推送 GitHub Pages）
+- **專案目錄**：`/Users/shun/AI/study-hub/`
+- **預定公開網址**：`https://ddd8836203.github.io/study-hub/`
+- **下一步待辦**：依需求推上 GitHub Pages；第二期選配可擴充跨站 `?user=` 自動切換帳號
+
+---
+
+## 🧭 一、錨點索引大綱 (Indexed Outline)
+- [#GOAL-01] 單一入口整合 14 個現役學習網站（排除 `Tiger_5th-2-nd`、`pixel-game`）。
+- [#GOAL-02] 唯讀聚合 Firebase RTDB `*_logs`，提供每週（週一～週日）／每日／本月／自訂區間之作答與對錯追蹤。
+- [#GOAL-03] 零外部 CDN、零後端、支援手機主畫面 PWA 的家長儀表板。
+
+---
+
+## 📖 二、單一真實來源細節 (Single-Source Detailed Specifications)
+
+### [#GOAL-01] 單一入口整合 14 個現役學習網站
+- 收錄一年級（3 站）、二年級（2 站）、五年級（3 站）、六年級（5 站）與劍橋英檢 KET（1 站），展開共 16 條資料流。
+- 明確排除 `Tiger_5th-2-nd` 與 `pixel-game`。
+
+### [#GOAL-02] 唯讀聚合 Firebase RTDB 與視覺化追蹤
+- 全程唯讀 `GET` 查詢 `math-review-6-default-rtdb.asia-southeast1.firebasedatabase.app`，嚴禁更動任何現有 14 站或 `*_users` 資料。
+- 以台灣時間 (`Asia/Taipei`, UTC+8) 週一 00:00 ～ 週日 23:59 為一週口徑；`slow`（答對但想很久）計入「答對」並以琥珀色細分顯示。
+
+### [#GOAL-03] 零後端、零 CDN 與 PWA 體驗
+- 純靜態 Vanilla HTML/CSS/JS + Inline SVG 圖表，直接部署於 GitHub Pages 即可長期使用。
+- 未來第二期可選配跨站 `?user=` 帶入功能（第一期不更動任何舊站）。

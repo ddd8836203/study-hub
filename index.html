@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>家庭學習總控台｜14 站入口與學習進度儀表板</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css?v=20261219_3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div class="brand-text">
+          <h1>家庭學習總控台</h1>
+          <p class="brand-sub" id="syncStatusText" aria-live="polite">正在連線 Firebase 資料庫⋯</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="toggle-chip" for="showTestToggle">
+          <input type="checkbox" id="showTestToggle">
+          <span>🧪 測試帳號</span>
+        </label>
+        <button type="button" class="btn-refresh" id="refreshBtn" aria-label="強制重新整理資料">
+          🔄 重新整理
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 篩選控制台 -->
+    <section class="panel controls-panel" aria-label="學員與時間篩選">
+      <div class="control-row">
+        <span class="control-label">學員</span>
+        <div class="pill-group" id="kidPrimaryPills"></div>
+        <button type="button" class="btn-other-toggle" id="otherAccountsToggle" aria-expanded="false" aria-controls="otherAccountsPanel">
+          👥 其他帳號 <span class="badge-count" id="otherAccountsCount">0</span> <span class="caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="other-accounts-panel" id="otherAccountsPanel" hidden>
+        <div class="other-accounts-inner" id="otherAccountsPills"></div>
+      </div>
+
+      <div class="control-divider"></div>
+
+      <div class="control-row control-row-time">
+        <span class="control-label">時間</span>
+        <div class="pill-group" id="timePresetPills">
+          <button type="button" class="pill" data-preset="today">今日</button>
+          <button type="button" class="pill is-active" data-preset="this_week">本週</button>
+          <button type="button" class="pill" data-preset="last_week">上週</button>
+          <button type="button" class="pill" data-preset="two_weeks_ago">前週</button>
+          <button type="button" class="pill" data-preset="last_4_weeks">近 4 週</button>
+          <button type="button" class="pill" data-preset="this_month">本月</button>
+          <button type="button" class="pill" data-preset="last_month">上月</button>
+        </div>
+        <div class="custom-range">
+          <label class="sr-only" for="customStartDate">開始日期</label>
+          <input type="date" id="customStartDate" class="date-input" aria-label="開始日期">
+          <span class="range-sep">～</span>
+          <label class="sr-only" for="customEndDate">結束日期</label>
+          <input type="date" id="customEndDate" class="date-input" aria-label="結束日期">
+          <button type="button" class="btn-apply-date" id="applyCustomDateBtn">套用</button>
+        </div>
+      </div>
+
+      <div class="range-meta">
+        <span id="rangeLabelBadge" class="range-badge">本週（週一～週日）</span>
+        <span class="range-hint">台灣時間 UTC+8・⏳ 想很久計入答對</span>
+      </div>
+    </section>
+
+    <!-- 錯誤警示條（有單節點連線錯誤時才顯示） -->
+    <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+    <!-- KPI 總覽 -->
+    <section class="kpi-grid" aria-label="核心數據摘要" id="kpiGrid">
+      <article class="kpi-card">
+        <div class="kpi-label">總作答題數</div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-sub" id="kpiTotalDelta">載入中⋯</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">正確率（含想很久）</div>
+        <div class="kpi-value" id="kpiAcc">—</div>
+        <div class="kpi-bar" id="kpiSplitBar" aria-hidden="true"></div>
+        <div class="kpi-sub" id="kpiSplitText">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">活躍天數與專注時間</div>
+        <div class="kpi-value" id="kpiActiveDays">—</div>
+        <div class="kpi-sub" id="kpiFocusText">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">活躍站點與提醒</div>
+        <div class="kpi-value" id="kpiActiveSites">—</div>
+        <div class="kpi-sub" id="kpiAlertText">—</div>
+      </article>
+    </section>
+
+    <!-- 視覺化圖表區 -->
+    <section class="panel chart-panel" aria-label="進度視覺化圖表">
+      <div class="chart-header">
+        <div class="tab-group" role="tablist" aria-label="圖表檢視切換" id="chartTabs">
+          <button type="button" role="tab" class="tab-btn is-active" id="tabTrend" data-tab="trend" aria-selected="true">📊 趨勢圖</button>
+          <button type="button" role="tab" class="tab-btn" id="tabMatrix" data-tab="matrix" aria-selected="false">🧩 學員 × 科目矩陣</button>
+          <button type="button" role="tab" class="tab-btn" id="tabHeatmap" data-tab="heatmap" aria-selected="false">🟩 打卡熱力圖</button>
+        </div>
+        <div class="granularity-group" id="granularityToggle" aria-label="趨勢圖時間粒度">
+          <button type="button" class="gran-btn is-active" data-gran="day">按日</button>
+          <button type="button" class="gran-btn" data-gran="week">按週</button>
+        </div>
+      </div>
+      <div class="chart-body" id="chartContainer">
+        <div class="loading-skeleton">資料載入中，正在彙整 14 個學習站紀錄⋯</div>
+      </div>
+    </section>
+
+    <!-- 14 站快捷入口 -->
+    <section class="sites-section" aria-label="學習網站快捷入口">
+      <div class="section-head">
+        <h2>🚀 學習網站入口（14 站）</h2>
+        <div class="pill-group" id="gradeFilterPills">
+          <button type="button" class="pill is-active" data-grade="all">全部</button>
+          <button type="button" class="pill" data-grade="g6">六年級</button>
+          <button type="button" class="pill" data-grade="g5">五年級</button>
+          <button type="button" class="pill" data-grade="g2">二年級</button>
+          <button type="button" class="pill" data-grade="g1">一年級</button>
+          <button type="button" class="pill" data-grade="exam">英文檢定</button>
+        </div>
+      </div>
+      <div id="sitesContainer" class="sites-container"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>全程唯讀讀取 Firebase RTDB（零改動既有學習網頁紀錄）・週一～週日台灣時間統計</p>
+  </footer>
+
+  <!-- 浮動圖表 Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- 原生 <dialog> 作答與錯題明細視窗（含 Safari light-dismiss fallback） -->
+  <dialog id="detailDialog" class="detail-dialog" closedby="any" aria-labelledby="detailDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <h3 id="detailDialogTitle">作答明細</h3>
+        <p id="detailDialogSub" class="dialog-sub"></p>
+      </div>
+      <button type="button" class="dialog-close-x" id="detailCloseX" aria-label="關閉明細視窗">✕</button>
+    </div>
+    <div class="dialog-toolbar">
+      <div class="pill-group" id="detailFilterPills">
+        <button type="button" class="pill is-active" data-dfilter="all">全部</button>
+        <button type="button" class="pill" data-dfilter="bad">❌ 只看錯題</button>
+        <button type="button" class="pill" data-dfilter="slow">⏳ 想很久</button>
+      </div>
+      <a id="detailSiteLink" class="dialog-site-link" href="#" target="_blank" rel="noopener noreferrer" hidden>前往該網站 ↗</a>
+    </div>
+    <div class="dialog-body" id="detailDialogBody"></div>
+    <div class="dialog-footer">
+      <button type="button" class="btn-dialog-close" id="detailCloseBtn">關閉</button>
+    </div>
+  </dialog>
+
+  <script defer src="config/sites.js?v=20261219_3"></script>
+  <script defer src="js/data_engine.js?v=20261219_3"></script>
+  <script defer src="js/charts.js?v=20261219_3"></script>
+  <script defer src="js/app.js?v=20261219_3"></script>
+</body>
+</html>
