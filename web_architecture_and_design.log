@@ -3,8 +3,8 @@
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
 - **架構模式**：Zero-Build Vanilla HTML/CSS/JS + Inline SVG + Read-Only Firebase RTDB REST
-- **資源版本號**：`?v=20261219_8`
-- **下一步待辦**：`feat/ui-polish` 分支已完成 Warm Archival 去 AI 味視覺精修試跑，待使用者檢視 Before/After 決定是否合併 `main`
+- **資源版本號**：`?v=20261219_9`
+- **下一步待辦**：Warm Archival Study Ledger 去 AI 味精修已定版微調（`?v=20261219_9`），合併 `main` 並推播至 GitHub Pages
 
 ---
 
@@ -16,7 +16,7 @@
 - [#WHY-04] 防 Firebase RTDB 429 限流策略（略過 `*_users`、跳過 `test*`、節流＋單次重試＋記憶體視窗秒切）。
 - [#WHY-05] 群組隔離視圖模式（`?g=hm72k`）：網路層與聚合層雙重白名單過濾，且無效群組碼絕不降級。
 - [#SPEC-01] 原生 `<dialog closedby="any">` 搭配 Safari light-dismiss fallback 與響應式矩陣表。
-- [#WHY-06] Warm Archival Study Ledger 護眼設計系統（`?v=20261219_8`）：去除預設 Indigo/Slate AI 味，統一暖紙＋深松青＋普魯士藍圖表墨色、安靜卡片按鈕階層、等寬數字與 `:focus-visible`。
+- [#WHY-06] Warm Archival Study Ledger 護眼設計系統（`?v=20261219_9`）：去除預設 Indigo/Slate AI 味，統一暖紙＋深松青＋普魯士藍圖表墨色、安靜卡片按鈕階層、等寬數字與 `:focus-visible`。
 
 ---
 
@@ -55,4 +55,4 @@
 - 以工作區 `.agents/skills/`（`impeccable`、`web-design-guidelines`、`frontend-design`、`taiwan-edu-ui`）進行 Before 截圖審計後重塑：`--bg: #f5f2ea` 暖米紙底、`--surface: #fdfcf9`、`--ink: #24201a` 深焙墨色、`--primary: #1f5f4f` 深松青、`--accent-ink: #234766` 普魯士藍趨勢折線與低飽和護眼語意色（松綠／暖琥珀／磚紅）。
 - 消除 14 張站點卡單側 `4px` 粗頂條與高飽和實心按鈕互搶：改用柔色圓角圖示徽章（`color-mix`）＋預設淺松青描邊 `.btn-visit`（hover 實心化）；圖表頁籤改採柔和分段軌道。
 - 補齊 `font-variant-numeric: tabular-nums`、明確 `transition` 屬性、`overscroll-behavior: contain`、`touch-action: manipulation`、全域 `:focus-visible` 外框、`@media (prefers-reduced-motion: reduce)`；`index.html` 導覽列／分頁／標題裝飾 Emoji 換成一致線條 inline SVG，並收緊趨勢圖高度（`H=250`）與手機篩選面板垂直間距。
-- `js/app.js` 僅微調 `sitesSectionTitle` 與 `copyGroupLinkBtn` 改更新內層 `<span>`，確保 `?g=hm72k` 與複製連結後仍保留 SVG 圖示。
+- `js/app.js` 僅微調 `sitesSectionTitle` 與 `copyGroupLinkBtn` 改更新內層 `<span>`（保留 SVG），並於 `?v=20261219_9` 定版微調：全 3 處 `icon.svg` 加掛 `?v=20261219_9` 防快取、`全部主要` 膠囊與 14 張站點卡 `明細` 按鈕改用單色線條 inline SVG、`#kpiAlertText` 改為 CSS `.status-dot`、略深化 `--primary-soft` (`#dfeee8`) / `--primary-border` (`#9ec8ba`)，並修正手機 `390px` 下 `.tab-group` 三欄單列排版與 `.kpi-sub` 字級。

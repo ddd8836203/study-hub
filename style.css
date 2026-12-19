@@ -17,8 +17,8 @@
   /* 學研深松青主色 + 普魯士藍圖表墨色 */
   --primary: #1f5f4f;
   --primary-dark: #16473b;
-  --primary-soft: #e3f0eb;
-  --primary-border: #a9cfc2;
+  --primary-soft: #dfeee8;
+  --primary-border: #9ec8ba;
   --accent-ink: #234766;
 
   /* 低飽和護眼語意色 */
@@ -528,6 +528,23 @@ body {
 .kpi-sub {
   font-size: 0.79rem;
   color: var(--ink-muted);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+.status-dot-bad {
+  background: var(--bad);
+}
+
+.status-dot-ok {
+  background: var(--ok);
 }
 
 .delta-up {
@@ -1178,6 +1195,10 @@ body {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   flex: 1;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -1463,6 +1484,26 @@ body {
   }
   .kpi-value {
     font-size: 1.42rem;
+  }
+  .kpi-sub {
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+  .tab-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tab-btn {
+    justify-content: center;
+    padding: 5px 4px;
+    font-size: 0.76rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .tab-btn .ui-icon {
+    width: 13px;
+    height: 13px;
   }
   .site-grid {
     grid-template-columns: minmax(0, 1fr);

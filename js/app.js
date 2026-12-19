@@ -234,7 +234,8 @@
     const allLabel = isGroup ? state.accessGroup.allLabel || '全部學員' : '全部主要';
     const pills = [
       `<button type="button" class="pill ${state.selectedKid === 'all_primary' ? 'is-active' : ''}" data-kid="all_primary">
-        <span>👨‍👩‍👧‍👦 ${esc(allLabel)}</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>${esc(allLabel)}</span>
         <span class="pill-cnt">${primarySum}</span>
       </button>`
     ];
@@ -318,10 +319,10 @@
 
     const totalSites = agg.visibleSiteCount || cfg.SITES.length;
     el.kpiActiveSites.textContent = `${k.activeSites} / ${totalSites} 站`;
-    el.kpiAlertText.textContent =
+    el.kpiAlertText.innerHTML =
       k.zeroAlertCount > 0
-        ? `🔴 ${k.zeroAlertCount} 個已啟用科目尚待練習`
-        : '所有啟用科目狀態良好';
+        ? `<span class="status-dot status-dot-bad" aria-hidden="true"></span>${k.zeroAlertCount} 個已啟用科目尚待練習`
+        : `<span class="status-dot status-dot-ok" aria-hidden="true"></span>所有啟用科目狀態良好`;
   }
 
   function renderChart(agg) {
@@ -412,7 +413,7 @@
         </div>
 
         <div class="site-card-actions">
-          <button type="button" class="btn-detail" data-open-site="${esc(site.id)}">📋 明細</button>
+          <button type="button" class="btn-detail" data-open-site="${esc(site.id)}"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>明細</span></button>
           <a class="btn-visit" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer">前往練習 ↗</a>
         </div>
       </article>

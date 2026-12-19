@@ -2,7 +2,7 @@
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
-- **最新里程碑**：分支 `feat/ui-polish` 完成 **Warm Archival Study Ledger** 去 AI 味精修（`?v=20261219_8`，待確認合併 `main`；還原 Tag：`pre-ui-polish`）｜前項：`Ian` 改名 `Lan` ＋ `ASSET_VERSION` 快取鍵（`?v=20261219_7`）
+- **最新里程碑**：**Warm Archival Study Ledger** 去 AI 味精修＋最終微調完成（`?v=20261219_9`，合併 `main` 並 push `origin`；還原 Tag：`pre-ui-polish`）｜前項：`Ian` 改名 `Lan` ＋ `ASSET_VERSION` 快取鍵（`?v=20261219_7`）
 - **禁止回退清單**：
   - 嚴禁加入任何 Firebase RTDB 寫入呼叫（`PUT`/`POST`/`PATCH`/`DELETE`）
   - 嚴禁導入外部 CDN 腳本或樣式
@@ -16,7 +16,7 @@
 - [#MEM-01] 2026-12-19 可行性盤點完成並由使用者確認規格，啟動 P0~P5 全自動建置。
 - [#MEM-02] 2026-12-19 P0~P5 全線結案驗收通過（`?v=20261219_3`）與 Live RTDB 實測數據紀錄。
 - [#MEM-03] 2026-12-19 新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）與三情境 E2E 驗收紀錄。
-- [#MEM-04] 2026-12-19 安裝 `.agents/skills/`（3+1）並於 `feat/ui-polish` 試跑 `study-hub` 去 AI 味精修（`?v=20261219_8`）。
+- [#MEM-04] 2026-12-19 安裝 `.agents/skills/`（3+1）並完成 `study-hub` Warm Archival 去 AI 味精修＋最終微調合併 `main`（`?v=20261219_9`）。
 
 ---
 
@@ -40,8 +40,8 @@
 - **Bug 修復**：Browser 實測抓出 `[hidden]` 被 `display: flex/inline-flex/grid` 覆寫之視覺殘留，於 `style.css` 置頂補上 `[hidden] { display: none !important; }`（版本號 `?v=20261219_5`）。
 - **驗收結果**：`verify_static.js` 與 `verify_engine.js --live`（10/10）全數 PASS；Browser 實測 `?g=hm72k`（桌機＋手機 `0` Console Error、`0` 失敗請求、`0` 網路外洩、`0` 溢位、`6` 站／`7` 人完全隔離）、`?g=invalid999`（`0` Firebase 請求、僅顯示無效連結頁）與 `/` 家長模式（`14` 站正常）全數 PASS。
 
-### [#MEM-04] 2026-12-19 設計 Skills 導入與 `feat/ui-polish` 去 AI 味試跑（`?v=20261219_8`）
+### [#MEM-04] 2026-12-19 設計 Skills 導入與 Warm Archival 去 AI 味精修合併 `main`（`?v=20261219_9`）
 - 於 `/Users/shun/AI/.agents/skills/` 安裝 `impeccable`、`web-design-guidelines`、`frontend-design` 與客製 `taiwan-edu-ui`。
-- 依 Before 截圖審計完成 Warm Archival 改版（`style.css`、`icon.svg`、`index.html`、`js/charts.js` 與 `js/app.js` 兩處 `<span>` 保留 SVG 微調）。
-- **雙軌驗收**：`verify_static.js` 與 `verify_engine.js` 全數 PASS（exit `0`）；After Browser 實測 Console `0` Error、桌機 `1280×900` 趨勢圖 X 軸完整於首屏顯示（`y=885.9px`）、手機 `390×844` 篩選列縮短約 `100px`（`467px → 367px`）且雙解析度零水平溢位、明細 `<dialog>` 開關與 `?g=hm72k` 隔離皆通過。
-- **尚未推播／合併**：僅本地提交於 `feat/ui-polish`，`main` 保留 `pre-ui-polish` Tag，待使用者檢視報告拍板。
+- 首輪精修（`?v=20261219_8`）完成暖紙＋深松青配色、分段軌道頁籤、柔色圓角圖示徽章、安靜 `.btn-visit`、inline SVG 與無障礙補齊；終輪微調（`?v=20261219_9`）補上 `icon.svg?v=` 防快取、`全部主要` 與 `明細` 單色 SVG、CSS `.status-dot`、微調 `--primary-soft`/`--primary-border` 與手機單列 `.tab-group`／`.kpi-sub`。
+- **雙軌驗收**：`verify_static.js` 與 `verify_engine.js` 全數 PASS（exit `0`）；Browser 實測桌機 `1280×900` 與手機 `390×844` Console `0` Error、無水平溢位、深松青圖示與單列頁籤正常。
+- **發布**：fast-forward 合併 `feat/ui-polish` 至 `main` 並 push 至 `origin/main`（保留還原標籤 `pre-ui-polish`）。
