@@ -3,7 +3,7 @@
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
 - **架構模式**：Zero-Build Vanilla HTML/CSS/JS + Inline SVG + Read-Only Firebase RTDB REST
-- **資源版本號**：`?v=20261219_3`
+- **資源版本號**：`?v=20261219_5`
 - **下一步待辦**：已結案；後續擴充新站點僅需維護 `config/sites.js`（既有 `*_logs` 亦會自動偵測）
 
 ---
@@ -14,6 +14,7 @@
 - [#WHY-02] 異質欄位正規化（`g2_math` 之 `wrong`、`g1_spelling` 之 `r`）與帳號別名合併（`Lucas`/`lucas`、`Lan`→`Ian`）。
 - [#WHY-03] 全站顯式鎖定 `Asia/Taipei` (`+08:00`)，避免跨時區週邊界偏移。
 - [#WHY-04] 防 Firebase RTDB 429 限流策略（略過 `*_users`、跳過 `test*`、節流＋單次重試＋記憶體視窗秒切）。
+- [#WHY-05] 群組隔離視圖模式（`?g=hm72k`）：網路層與聚合層雙重白名單過濾，且無效群組碼絕不降級。
 - [#SPEC-01] 原生 `<dialog closedby="any">` 搭配 Safari light-dismiss fallback 與響應式矩陣表。
 
 ---
@@ -38,6 +39,12 @@
 ### [#WHY-04] 防 Firebase RTDB 429 限流與記憶體秒切策略
 - 實測冷啟動若同時查 `*_users.json?shallow=true` 與 `test*` 帳號，短時間 ~72 條請求易觸發 RTDB HTTP 429（瀏覽器呈現為 CORS 錯誤）。
 - 定案對策：① `discoverDatabase` 略過所有 `*_users.json?shallow=true`（改以 `logUsersByNode` 與主要學員 `grade` 判定啟用科目），並快取於 `sessionStorage` 30 分鐘；② `fetchRangeData` 預設 `includeTest: false` 跳過 `test*` 帳號（勾選右上開關才按需補拉）；③ `concurrency: 2` + `45ms` 節流 + 僅重試 1 次（`900ms`）；④ `app.js` 維護 `state.loadedWindow`，已涵蓋之時間區間（如本週／上週／近 4 週）切換零網路請求秒切。
+
+### [#WHY-05] 群組隔離視圖模式（`?g=hm72k`）雙重白名單隔離
+- 於 `config/sites.js` 定義 `ACCESS_GROUPS.hm72k`（`kidIds`: `hugo, ian, enoch, henry, margaret, ben, doo`；`grades`: `g5, g2, exam`）。
+- 網路層：`discoverDatabase` 與 `fetchRangeData` 以獨立 `scopeKey` 分開快取，僅對白名單 `logsNode` 與 `kidIds` 發送請求（`0` 筆 `rex`/`Lucas`/`lucas`/`g6_`/`g1_`/`test*` 請求）。
+- 聚合與 UI 層：`aggregateDashboard` 進入聚合前再做白名單過濾；隱藏其他帳號、測試帳號、群組連結鈕與無關年級膠囊；`style.css` 置頂全域 `[hidden] { display: none !important; }` 避免被 `display: flex/inline-flex/grid` 覆寫。
+- 無效 `?g=` 參數一律顯示「無效的群組連結」並阻斷所有 Firebase 請求，絕不降級回家長總控台。
 
 ### [#SPEC-01] 原生 `<dialog>` 與響應式矩陣表
 - 明細視窗採 `<dialog id="detailDialog" closedby="any">`，並補上 Safari fallback（檢查點擊座標是否在 bounding box 外）。

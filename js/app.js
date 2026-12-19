@@ -18,6 +18,8 @@
     fromCache: false,
     loading: false,
     loadedWindow: { startMs: 0, endMs: 0, includeTest: false },
+    accessGroup: null,
+    invalidGroupCode: false,
     selectedKid: 'all_primary',
     otherPanelOpen: false,
     showTest: false,
@@ -33,7 +35,10 @@
 
   // DOM 參考
   const el = {
+    brandTitle: document.getElementById('brandTitle'),
     syncStatusText: document.getElementById('syncStatusText'),
+    copyGroupLinkBtn: document.getElementById('copyGroupLinkBtn'),
+    testToggleWrap: document.getElementById('testToggleWrap'),
     showTestToggle: document.getElementById('showTestToggle'),
     refreshBtn: document.getElementById('refreshBtn'),
     kidPrimaryPills: document.getElementById('kidPrimaryPills'),
@@ -59,6 +64,7 @@
     chartTabs: document.getElementById('chartTabs'),
     granularityToggle: document.getElementById('granularityToggle'),
     chartContainer: document.getElementById('chartContainer'),
+    sitesSectionTitle: document.getElementById('sitesSectionTitle'),
     gradeFilterPills: document.getElementById('gradeFilterPills'),
     sitesContainer: document.getElementById('sitesContainer'),
     chartTooltip: document.getElementById('chartTooltip'),
@@ -91,6 +97,7 @@
   }
 
   async function loadData(bypassCache) {
+    if (state.invalidGroupCode) return;
     if (state.loading) return;
     state.loading = true;
     el.refreshBtn.disabled = true;
@@ -98,6 +105,14 @@
 
     try {
       const storage = typeof window.sessionStorage !== 'undefined' ? window.sessionStorage : null;
+      const group = state.accessGroup;
+      const scopeKey = group ? group.id : 'all';
+      const allowedGrades = group ? group.grades : null;
+      const allowedKidIds = group ? group.kidIds : null;
+      const allowedLogsNodes = group
+        ? cfg.STREAMS.filter((s) => group.grades.includes(s.grade)).map((s) => s.logsNode)
+        : null;
+
       const range = getCurrentRange();
       state.customStart = range.startYmd;
       state.customEnd = range.endYmd;
@@ -114,7 +129,7 @@
       const fetchStartMs = Math.min(range.startMs, range.prevStartMs, hmStartMs);
       const fetchEndMs = Math.max(range.endMs, range.prevEndMs);
 
-      const needTest = Boolean(state.showTest);
+      const needTest = group ? false : Boolean(state.showTest);
       const coveredByMemory =
         !bypassCache &&
         state.discovery &&
@@ -138,6 +153,8 @@
 
       if (!state.discovery) {
         state.discovery = await engine.discoverDatabase(fetch, cfg, {
+          scopeKey,
+          allowedLogsNodes,
           concurrency: 2,
           paceMs: 45,
           storage,
@@ -153,6 +170,9 @@
         endMs: fetchEndMs,
         prevStartMs: range.prevStartMs,
         prevEndMs: range.prevEndMs,
+        scopeKey,
+        allowedKidIds,
+        allowedGrades,
         includeTest: needTest,
         concurrency: 2,
         paceMs: 45,
@@ -208,11 +228,13 @@
     const primary = agg.kidsList.primary;
     const other = agg.kidsList.other;
     const test = agg.kidsList.test;
+    const isGroup = Boolean(state.accessGroup);
 
     const primarySum = primary.reduce((s, k) => s + k.recordsCount, 0);
+    const allLabel = isGroup ? state.accessGroup.allLabel || '全部學員' : '全部主要';
     const pills = [
       `<button type="button" class="pill ${state.selectedKid === 'all_primary' ? 'is-active' : ''}" data-kid="all_primary">
-        <span>👨‍👩‍👧‍👦 全部主要</span>
+        <span>👨‍👩‍👧‍👦 ${esc(allLabel)}</span>
         <span class="pill-cnt">${primarySum}</span>
       </button>`
     ];
@@ -226,7 +248,7 @@
       );
     }
 
-    if (state.showTest) {
+    if (!isGroup && state.showTest) {
       const everyoneSum = primarySum + other.reduce((s, k) => s + k.recordsCount, 0) + test.reduce((s, k) => s + k.recordsCount, 0);
       pills.push(
         `<button type="button" class="pill ${state.selectedKid === 'all_everyone' ? 'is-active' : ''}" data-kid="all_everyone">
@@ -238,6 +260,13 @@
 
     el.kidPrimaryPills.innerHTML = pills.join('');
 
+    if (isGroup) {
+      el.otherAccountsToggle.hidden = true;
+      el.otherAccountsPanel.hidden = true;
+      return;
+    }
+
+    el.otherAccountsToggle.hidden = false;
     const extraKids = state.showTest ? other.concat(test) : other;
     el.otherAccountsCount.textContent = String(extraKids.length);
     el.otherAccountsToggle.setAttribute('aria-expanded', state.otherPanelOpen ? 'true' : 'false');
@@ -287,7 +316,8 @@
     const rushTxt = k.rushStreaks > 0 ? `・⚡ 快猜連錯 ${k.rushStreaks} 次` : '';
     el.kpiFocusText.textContent = `預估專注 ${k.focusMinutes} 分鐘${rushTxt}`;
 
-    el.kpiActiveSites.textContent = `${k.activeSites} / ${cfg.SITES.length} 站`;
+    const totalSites = agg.visibleSiteCount || cfg.SITES.length;
+    el.kpiActiveSites.textContent = `${k.activeSites} / ${totalSites} 站`;
     el.kpiAlertText.textContent =
       k.zeroAlertCount > 0
         ? `🔴 ${k.zeroAlertCount} 個已啟用科目尚待練習`
@@ -394,8 +424,9 @@
       btn.classList.toggle('is-active', btn.dataset.grade === state.gradeFilter);
     }
 
+    const allowedGradeSet = state.accessGroup ? new Set(state.accessGroup.grades) : null;
     const groups = cfg.GRADE_GROUPS.filter(
-      (g) => state.gradeFilter === 'all' || g.id === state.gradeFilter
+      (g) => (!allowedGradeSet || allowedGradeSet.has(g.id)) && (state.gradeFilter === 'all' || g.id === state.gradeFilter)
     );
 
     const blocks = groups
@@ -421,7 +452,8 @@
       allRecords: state.fetchedRecords,
       range,
       selectedKid: state.selectedKid,
-      showTest: state.showTest,
+      showTest: state.accessGroup ? false : state.showTest,
+      accessGroup: state.accessGroup,
       discovery: state.discovery,
       config: cfg,
       errors: state.fetchErrors
@@ -542,7 +574,84 @@
     el.chartTooltip.hidden = true;
   }
 
+  function applyAccessGroupChrome() {
+    const group = state.accessGroup;
+    if (!group) return;
+    document.title = `${group.title}｜學習進度`;
+    el.brandTitle.textContent = group.title;
+    el.testToggleWrap.hidden = true;
+    el.copyGroupLinkBtn.hidden = true;
+    el.otherAccountsToggle.hidden = true;
+    el.otherAccountsPanel.hidden = true;
+
+    const visibleCount = cfg.SITES.filter((s) => group.grades.includes(s.grade)).length;
+    el.sitesSectionTitle.textContent = `🚀 學習網站入口（${visibleCount} 站）`;
+
+    for (const btn of el.gradeFilterPills.querySelectorAll('.pill')) {
+      const gId = btn.dataset.grade;
+      btn.hidden = gId !== 'all' && !group.grades.includes(gId);
+    }
+  }
+
+  function renderInvalidGroupScreen() {
+    setStatus('無效的群組連結');
+    el.testToggleWrap.hidden = true;
+    el.copyGroupLinkBtn.hidden = true;
+    el.refreshBtn.hidden = true;
+    const hideSelectors = ['.controls-panel', '#kpiGrid', '.sites-section', '.chart-header'];
+    for (const sel of hideSelectors) {
+      const node = document.querySelector(sel);
+      if (node) node.hidden = true;
+    }
+    el.chartContainer.innerHTML = `
+      <div class="chart-empty" role="alert">
+        <div class="chart-empty-icon">🔒</div>
+        <p class="chart-empty-title">無效的群組連結</p>
+        <p class="chart-empty-sub">請確認網址是否正確，或向老師／家長索取最新連結。</p>
+      </div>
+    `;
+  }
+
+  function copyGroupLink() {
+    const baseUrl =
+      window.location.protocol === 'file:'
+        ? 'https://ddd8836203.github.io/study-hub/'
+        : `${window.location.origin}${window.location.pathname}`;
+    const targetUrl = `${baseUrl}?g=hm72k`;
+
+    const done = () => {
+      const oldText = el.copyGroupLinkBtn.textContent;
+      el.copyGroupLinkBtn.textContent = '✅ 已複製';
+      setTimeout(() => {
+        el.copyGroupLinkBtn.textContent = oldText;
+      }, 2000);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(targetUrl).then(done).catch(() => fallbackCopy(targetUrl, done));
+    } else {
+      fallbackCopy(targetUrl, done);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onDone();
+    } catch (e) {
+      window.prompt('請複製以下群組連結：', text);
+    }
+  }
+
   function bindEvents() {
+    el.copyGroupLinkBtn.addEventListener('click', copyGroupLink);
     el.refreshBtn.addEventListener('click', () => loadData(true));
 
     el.showTestToggle.addEventListener('change', () => {
@@ -686,6 +795,19 @@
   }
 
   function init() {
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.has('g')) {
+      const code = String(params.get('g') || '').trim();
+      const group = cfg.ACCESS_GROUPS && cfg.ACCESS_GROUPS[code];
+      if (!group) {
+        state.invalidGroupCode = true;
+        renderInvalidGroupScreen();
+        return;
+      }
+      state.accessGroup = group;
+      applyAccessGroupChrome();
+    }
+
     const initialRange = getCurrentRange();
     el.customStartDate.value = initialRange.startYmd;
     el.customEndDate.value = initialRange.endYmd;

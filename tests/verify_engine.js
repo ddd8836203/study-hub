@@ -293,6 +293,98 @@ async function runOfflineTests() {
     assert.strictEqual(aggAll.siteCards.length, 14);
   });
 
+  await test('群組白名單隔離 (?g=hm72k): 網路層 0 外洩且聚合層僅含 7 人 / 6 站 / 7 流', async () => {
+    const grp = cfg.ACCESS_GROUPS.hm72k;
+    const allowedLogs = cfg.STREAMS.filter((s) => grp.grades.includes(s.grade)).map((s) => s.logsNode);
+    const ts = Date.parse('2026-12-16T19:00:00+08:00');
+    const calls = [];
+    const mockFetch = async (url) => {
+      calls.push(url);
+      if (url.endsWith('/.json?shallow=true')) {
+        return {
+          ok: true,
+          json: async () => ({
+            g6_chinese_logs: true,
+            g1_chinese_logs: true,
+            g5_math_logs: true,
+            g2_math_logs: true,
+            g2_chinese_logs: true
+          })
+        };
+      }
+      if (url.includes('/g5_math_logs.json?shallow=true')) {
+        return { ok: true, json: async () => ({ hugo: true, rex: true, test1: true }) };
+      }
+      if (url.includes('/g2_math_logs.json?shallow=true')) {
+        return { ok: true, json: async () => ({ Lan: true, Enoch: true, Lucas: true }) };
+      }
+      if (url.includes('/g2_chinese_logs.json?shallow=true')) {
+        return { ok: true, json: async () => ({ Henry: true, Margaret: true }) };
+      }
+      if (url.includes('/g5_math_logs/hugo.json')) {
+        return { ok: true, json: async () => ({ [`${ts}_M1`]: { ts, res: 'ok', q: 'hugo math' } }) };
+      }
+      if (url.includes('/g2_math_logs/Lan.json')) {
+        return { ok: true, json: async () => ({ [`${ts}_M2`]: { ts, res: 'wrong', q: 'ian math' } }) };
+      }
+      if (url.includes('/g2_math_logs/Enoch.json')) {
+        return { ok: true, json: async () => ({ [`${ts}_M3`]: { ts, res: 'ok', q: 'enoch math' } }) };
+      }
+      return { ok: true, json: async () => null };
+    };
+
+    const disc = await engine.discoverDatabase(mockFetch, cfg, {
+      scopeKey: grp.id,
+      allowedLogsNodes: allowedLogs,
+      concurrency: 2,
+      paceMs: 0,
+      retryDelayMs: 0
+    });
+    assert.ok(!calls.some((u) => u.includes('g6_chinese_logs') || u.includes('g1_chinese_logs')), '不應查 g6/g1 節點');
+
+    const range = engine.getPresetRange('this_week', Date.parse('2026-12-19T14:00:00+08:00'));
+    const fetched = await engine.fetchRangeData({
+      fetchFn: mockFetch,
+      config: cfg,
+      discovery: disc,
+      startMs: range.startMs,
+      endMs: range.endMs,
+      prevStartMs: range.prevStartMs,
+      prevEndMs: range.prevEndMs,
+      scopeKey: grp.id,
+      allowedKidIds: grp.kidIds,
+      allowedGrades: grp.grades,
+      includeTest: false,
+      concurrency: 2,
+      paceMs: 0,
+      retryDelayMs: 0
+    });
+    assert.ok(!calls.some((u) => /\/(?:rex|Lucas|lucas|test1)\.json/i.test(u)), '不應對 rex/Lucas/lucas/test1 發出請求');
+
+    // 混合注入 rex/lucas 髒資料驗證聚合層雙重過濾
+    const dirtyRecords = fetched.records.concat([
+      { key: 'x1', ts, ymd: '2026-12-16', streamId: 'g6_chinese', siteId: 'g6_chinese', kidId: 'rex', kidName: 'Rex', kidGroup: 'primary', state: 'ok', isCorrect: true, sec: 5, q: 'secret' },
+      { key: 'x2', ts, ymd: '2026-12-16', streamId: 'g1_chinese', siteId: 'g1_chinese', kidId: 'lucas', kidName: 'Lucas', kidGroup: 'primary', state: 'ok', isCorrect: true, sec: 5, q: 'secret' }
+    ]);
+    const agg = engine.aggregateDashboard({
+      allRecords: dirtyRecords,
+      range,
+      selectedKid: 'all_primary',
+      showTest: true,
+      accessGroup: grp,
+      discovery: disc,
+      config: cfg
+    });
+    assert.strictEqual(agg.kpi.total, 3);
+    assert.strictEqual(agg.kidsList.primary.length, 7);
+    assert.strictEqual(agg.kidsList.other.length, 0);
+    assert.strictEqual(agg.kidsList.test.length, 0);
+    assert.strictEqual(agg.siteCards.length, 6);
+    assert.strictEqual(agg.visibleSiteCount, 6);
+    assert.strictEqual(agg.matrix.streams.length, 7);
+    assert.ok(!agg.currentRecords.some((r) => r.kidId === 'rex' || r.kidId === 'lucas'));
+  });
+
   if (charts) {
     console.log('\n=== study-hub 圖表引擎單元測試 (Charts) ===');
 

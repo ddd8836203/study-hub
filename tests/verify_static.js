@@ -83,6 +83,16 @@ check(
 );
 check(cfg.ALIAS_MAP.lan && cfg.ALIAS_MAP.lan.id === 'ian', '別名 lan 映射至 ian (Ian)');
 check(cfg.ALIAS_MAP.lucas && cfg.ALIAS_MAP.lucas.id === 'lucas', '別名 lucas 映射至 lucas (Lucas)');
+const grp = cfg.ACCESS_GROUPS && cfg.ACCESS_GROUPS.hm72k;
+check(Boolean(grp), '群組設定 ACCESS_GROUPS.hm72k 存在');
+if (grp) {
+  check(
+    JSON.stringify(grp.kidIds) === JSON.stringify(['hugo', 'ian', 'enoch', 'henry', 'margaret', 'ben', 'doo']),
+    `hm72k kidIds 精確為 7 人: ${grp.kidIds.join(', ')}`
+  );
+  check(!grp.kidIds.includes('rex') && !grp.kidIds.includes('lucas'), 'hm72k 不含 rex 與 lucas');
+  check(JSON.stringify(grp.grades) === JSON.stringify(['g5', 'g2', 'exam']), `hm72k grades 僅含 g5/g2/exam: ${grp.grades.join(', ')}`);
+}
 
 if (!isP0) {
   // 4. 全量檔案存在檢查

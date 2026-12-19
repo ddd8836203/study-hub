@@ -15,7 +15,7 @@
 
   const FIREBASE_DB_URL =
     'https://math-review-6-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const ASSET_VERSION = '20261219_3';
+  const ASSET_VERSION = '20261219_5';
   const EXCLUDED_REPOS = ['Tiger_5th-2-nd', 'pixel-game'];
 
   const GRADE_GROUPS = [
@@ -399,6 +399,7 @@
       id: 'enoch',
       name: 'Enoch',
       icon: '🌟',
+      grade: 'g2',
       gradeLabel: '其他',
       group: 'other',
       color: '#3d5494',
@@ -408,6 +409,7 @@
       id: 'henry',
       name: 'Henry',
       icon: '🦖',
+      grade: 'g2',
       gradeLabel: '其他',
       group: 'other',
       color: '#3a735b',
@@ -417,6 +419,7 @@
       id: 'margaret',
       name: 'Margaret',
       icon: '🦄',
+      grade: 'g2',
       gradeLabel: '其他',
       group: 'other',
       color: '#7d4e8a',
@@ -426,6 +429,7 @@
       id: 'ben',
       name: 'Ben',
       icon: '🐯',
+      grade: 'g2',
       gradeLabel: '其他',
       group: 'other',
       color: '#2c6e85',
@@ -435,12 +439,23 @@
       id: 'doo',
       name: 'Doo',
       icon: '🐼',
+      grade: 'g2',
       gradeLabel: '其他',
       group: 'other',
       color: '#64748b',
       aliases: ['doo']
     }
   ];
+
+  const ACCESS_GROUPS = {
+    hm72k: {
+      id: 'hm72k',
+      title: '五・二年級學習儀表板',
+      allLabel: '全部 7 位',
+      kidIds: ['hugo', 'ian', 'enoch', 'henry', 'margaret', 'ben', 'doo'],
+      grades: ['g5', 'g2', 'exam']
+    }
+  };
 
   const TEST_UID_PATTERN = /^(test\d*|verify.*|demo.*)$/i;
 
@@ -460,6 +475,7 @@
     SITES,
     STREAMS,
     KID_PROFILES,
+    ACCESS_GROUPS,
     TEST_UID_PATTERN,
     ALIAS_MAP
   };

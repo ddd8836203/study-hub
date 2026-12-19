@@ -457,9 +457,14 @@
     const retryDelayMs = Number.isFinite(opts.retryDelayMs) ? opts.retryDelayMs : 900;
     const storage = opts.storage || null;
     const bypassCache = Boolean(opts.bypassCache);
+    const scopeKey = String(opts.scopeKey || 'all');
+    const allowedLogsSet = opts.allowedLogsNodes
+      ? new Set(Array.from(opts.allowedLogsNodes))
+      : null;
+    const discCacheKey = `${DISC_CACHE_KEY}_${scopeKey}`;
 
     if (!bypassCache) {
-      const cached = readCache(storage, DISC_CACHE_KEY, DISC_CACHE_TTL_MS);
+      const cached = readCache(storage, discCacheKey, DISC_CACHE_TTL_MS);
       if (cached && cached.discovery && Array.isArray(cached.discovery.existingLogsNodes)) {
         return cached.discovery;
       }
@@ -471,28 +476,32 @@
     const rootShallow = await safeGetJson(fetchFn, `${base}/.json?shallow=true`, 1, retryDelayMs);
     const rootKeys = rootShallow && typeof rootShallow === 'object' ? Object.keys(rootShallow) : [];
 
-    const existingLogsNodes = rootKeys.filter((k) => k.endsWith('_logs'));
+    const existingLogsNodes = rootKeys
+      .filter((k) => k.endsWith('_logs'))
+      .filter((k) => !allowedLogsSet || allowedLogsSet.has(k));
     const existingUsersNodes = rootKeys.filter((k) => k.endsWith('_users'));
 
-    // 自動併入未在 sites.js 列名但已存在於 RTDB 的 *_logs 節點
+    // 自動併入未在 sites.js 列名但已存在於 RTDB 的 *_logs 節點（群組白名單模式下停用）
     const knownLogsSet = new Set(config.STREAMS.map((s) => s.logsNode));
     const discoveredStreams = [];
-    for (const logsNode of existingLogsNodes) {
-      if (!knownLogsSet.has(logsNode)) {
-        discoveredStreams.push({
-          id: logsNode.replace(/_logs$/, ''),
-          label: logsNode.replace(/_logs$/, ''),
-          shortLabel: logsNode.replace(/_logs$/, '').slice(0, 6),
-          logsNode,
-          usersNode: logsNode.replace(/_logs$/, '_users'),
-          color: '#64748b',
-          siteId: logsNode.replace(/_logs$/, ''),
-          siteName: logsNode.replace(/_logs$/, ''),
-          siteUrl: '',
-          siteIcon: '📦',
-          grade: 'other',
-          isDynamic: true
-        });
+    if (!allowedLogsSet) {
+      for (const logsNode of existingLogsNodes) {
+        if (!knownLogsSet.has(logsNode)) {
+          discoveredStreams.push({
+            id: logsNode.replace(/_logs$/, ''),
+            label: logsNode.replace(/_logs$/, ''),
+            shortLabel: logsNode.replace(/_logs$/, '').slice(0, 6),
+            logsNode,
+            usersNode: logsNode.replace(/_logs$/, '_users'),
+            color: '#64748b',
+            siteId: logsNode.replace(/_logs$/, ''),
+            siteName: logsNode.replace(/_logs$/, ''),
+            siteUrl: '',
+            siteIcon: '📦',
+            grade: 'other',
+            isDynamic: true
+          });
+        }
       }
     }
 
@@ -529,6 +538,7 @@
 
     const discovery = {
       fetchedAt: Date.now(),
+      scopeKey,
       existingLogsNodes,
       existingUsersNodes,
       logUsersByNode,
@@ -538,7 +548,7 @@
     };
 
     if (errors.length === 0) {
-      writeCache(storage, DISC_CACHE_KEY, { savedAt: discovery.fetchedAt, discovery });
+      writeCache(storage, discCacheKey, { savedAt: discovery.fetchedAt, discovery });
     }
     return discovery;
   }
@@ -578,7 +588,14 @@
       const toDelete = [];
       for (let i = 0; i < storage.length; i++) {
         const k = storage.key(i);
-        if (k && (k.startsWith(CACHE_PREFIX) || k === DISC_CACHE_KEY || k.startsWith('study_hub_cache_'))) {
+        if (
+          k &&
+          (k.startsWith(CACHE_PREFIX) ||
+            k === DISC_CACHE_KEY ||
+            k.startsWith(DISC_CACHE_KEY + '_') ||
+            k.startsWith('study_hub_cache_') ||
+            k.startsWith('study_hub_disc_'))
+        ) {
           toDelete.push(k);
         }
       }
@@ -596,6 +613,9 @@
       prevStartMs,
       prevEndMs,
       includeTest = false,
+      scopeKey = 'all',
+      allowedKidIds = null,
+      allowedGrades = null,
       concurrency = 2,
       paceMs = 45,
       retryDelayMs = 900,
@@ -605,7 +625,7 @@
 
     const qStart = Math.min(Number(startMs), Number(prevStartMs || startMs));
     const qEnd = Math.max(Number(endMs), Number(prevEndMs || endMs));
-    const cacheKey = `${CACHE_PREFIX}${qStart}_${qEnd}_${includeTest ? 't1' : 't0'}`;
+    const cacheKey = `${CACHE_PREFIX}${scopeKey}_${qStart}_${qEnd}_${includeTest ? 't1' : 't0'}`;
 
     if (!bypassCache) {
       const cached = readCache(storage, cacheKey, CACHE_TTL_MS);
@@ -625,14 +645,22 @@
 
     const job = (async () => {
       const base = String(config.FIREBASE_DB_URL).replace(/\/+$/, '');
-      const allStreams = config.STREAMS.concat((discovery && discovery.discoveredStreams) || []);
+      const allowedGradeSet = allowedGrades ? new Set(Array.from(allowedGrades)) : null;
+      const allowedKidSet = allowedKidIds ? new Set(Array.from(allowedKidIds)) : null;
+      const allStreams = (allowedGradeSet ? config.STREAMS : config.STREAMS.concat((discovery && discovery.discoveredStreams) || []))
+        .filter((stream) => !allowedGradeSet || allowedGradeSet.has(stream.grade));
       const testPattern = (config && config.TEST_UID_PATTERN) || /^(test\d*|verify.*|demo.*)$/i;
       const tasks = [];
 
       for (const stream of allStreams) {
         const uids = (discovery && discovery.logUsersByNode && discovery.logUsersByNode[stream.logsNode]) || [];
         for (const rawUid of uids) {
-          if (!includeTest && testPattern.test(String(rawUid || '').trim())) continue;
+          if (allowedKidSet) {
+            const normKid = normalizeUserId(rawUid, config);
+            if (!allowedKidSet.has(normKid.id)) continue;
+          } else if (!includeTest && testPattern.test(String(rawUid || '').trim())) {
+            continue;
+          }
           tasks.push({ stream, rawUid });
         }
       }
@@ -853,7 +881,15 @@
     return map;
   }
 
-  function matchesKidSelection(rec, selectedKid, showTest, kidMap) {
+  function matchesKidSelection(rec, selectedKid, showTest, kidMap, accessGroup) {
+    if (accessGroup) {
+      const allowedSet = new Set(accessGroup.kidIds);
+      if (!allowedSet.has(rec.kidId)) return false;
+      if (!selectedKid || selectedKid === 'all_primary' || selectedKid === 'all_everyone') {
+        return true;
+      }
+      return rec.kidId === selectedKid;
+    }
     const kid = kidMap.get(rec.kidId);
     const group = kid ? kid.group : rec.kidGroup;
     if (!showTest && group === 'test' && selectedKid !== rec.kidId) {
@@ -874,21 +910,41 @@
       range,
       selectedKid = 'all_primary',
       showTest = false,
+      accessGroup = null,
       discovery = null,
       config,
       errors = []
     } = params;
 
+    const allowedKidSet = accessGroup ? new Set(accessGroup.kidIds) : null;
+    const allowedGradeSet = accessGroup ? new Set(accessGroup.grades) : null;
+    const visibleSites = allowedGradeSet
+      ? config.SITES.filter((s) => allowedGradeSet.has(s.grade))
+      : config.SITES;
+    const visibleStreams = allowedGradeSet
+      ? config.STREAMS.filter((s) => allowedGradeSet.has(s.grade))
+      : config.STREAMS;
+    const allowedStreamSet = allowedGradeSet ? new Set(visibleStreams.map((s) => s.id)) : null;
+
+    // 群組白名單雙重過濾：進入聚合前即徹底排除非白名單紀錄
+    const scopedRecords = accessGroup
+      ? allRecords.filter((r) => allowedKidSet.has(r.kidId) && allowedStreamSet.has(r.streamId))
+      : allRecords;
+
     const currentAll = [];
     const prevAll = [];
-    for (const r of allRecords) {
+    for (const r of scopedRecords) {
       if (r.ts >= range.startMs && r.ts <= range.endMs) currentAll.push(r);
       else if (r.ts >= range.prevStartMs && r.ts <= range.prevEndMs) prevAll.push(r);
     }
 
     const kidMap = buildKidRegistry(config, discovery, currentAll);
-    const currentRecords = currentAll.filter((r) => matchesKidSelection(r, selectedKid, showTest, kidMap));
-    const prevRecords = prevAll.filter((r) => matchesKidSelection(r, selectedKid, showTest, kidMap));
+    const currentRecords = currentAll.filter((r) =>
+      matchesKidSelection(r, selectedKid, showTest, kidMap, accessGroup)
+    );
+    const prevRecords = prevAll.filter((r) =>
+      matchesKidSelection(r, selectedKid, showTest, kidMap, accessGroup)
+    );
 
     // KPI
     const kpiCounter = makeCounter();
@@ -913,15 +969,23 @@
 
     // 學員列表分群
     const allKids = Array.from(kidMap.values());
-    const kidsList = {
-      primary: allKids.filter((k) => k.group === 'primary'),
-      other: allKids
-        .filter((k) => k.group === 'other')
-        .sort((a, b) => b.recordsCount - a.recordsCount || a.name.localeCompare(b.name)),
-      test: allKids
-        .filter((k) => k.group === 'test')
-        .sort((a, b) => b.recordsCount - a.recordsCount || a.name.localeCompare(b.name))
-    };
+    const kidsList = accessGroup
+      ? {
+          primary: accessGroup.kidIds
+            .map((id) => kidMap.get(id))
+            .filter(Boolean),
+          other: [],
+          test: []
+        }
+      : {
+          primary: allKids.filter((k) => k.group === 'primary'),
+          other: allKids
+            .filter((k) => k.group === 'other')
+            .sort((a, b) => b.recordsCount - a.recordsCount || a.name.localeCompare(b.name)),
+          test: allKids
+            .filter((k) => k.group === 'test')
+            .sort((a, b) => b.recordsCount - a.recordsCount || a.name.localeCompare(b.name))
+        };
 
     // 每日 buckets
     const dayKeys = listDaysYMD(range.startYmd, range.endYmd);
@@ -961,14 +1025,20 @@
     const weeklyBuckets = Array.from(weekMap.values()).sort((a, b) => a.key.localeCompare(b.key));
 
     // 矩陣：學員 × 科目
-    const matrixKids = allKids.filter((k) => {
-      if (!showTest && k.group === 'test' && selectedKid !== k.id) return false;
-      if (!selectedKid || selectedKid === 'all_primary') return k.group === 'primary';
-      if (selectedKid === 'all_everyone') return showTest ? true : k.group !== 'test';
-      return k.id === selectedKid;
-    });
+    const matrixKids = accessGroup
+      ? kidsList.primary.filter((k) =>
+          !selectedKid || selectedKid === 'all_primary' || selectedKid === 'all_everyone'
+            ? true
+            : k.id === selectedKid
+        )
+      : allKids.filter((k) => {
+          if (!showTest && k.group === 'test' && selectedKid !== k.id) return false;
+          if (!selectedKid || selectedKid === 'all_primary') return k.group === 'primary';
+          if (selectedKid === 'all_everyone') return showTest ? true : k.group !== 'test';
+          return k.id === selectedKid;
+        });
 
-    const matrixStreams = config.STREAMS.slice();
+    const matrixStreams = visibleStreams.slice();
     let zeroAlertCount = 0;
     const matrixRows = matrixKids.map((kid) => {
       const cells = {};
@@ -996,9 +1066,9 @@
       };
     });
 
-    // 14 站卡片資料
+    // 站點卡片資料（家長模式 14 站、群組模式 6 站）
     const errNodeSet = new Set((errors || []).map((e) => e.node));
-    const siteCards = config.SITES.map((site) => {
+    const siteCards = visibleSites.map((site) => {
       const siteRecs = currentRecords.filter((r) => r.siteId === site.id);
       const totalCounter = makeCounter();
       for (const r of siteRecs) addToCounter(totalCounter, r);
@@ -1039,9 +1109,9 @@
     }
     const hmRangeStartMs = parseTaipeiStartMs(hmStartYmd);
     const hmRangeEndMs = parseTaipeiEndMs(hmEndYmd);
-    for (const r of allRecords) {
+    for (const r of scopedRecords) {
       if (r.ts < hmRangeStartMs || r.ts > hmRangeEndMs) continue;
-      if (!matchesKidSelection(r, selectedKid, showTest, kidMap)) continue;
+      if (!matchesKidSelection(r, selectedKid, showTest, kidMap, accessGroup)) continue;
       if (hmMap.has(r.ymd)) addToCounter(hmMap.get(r.ymd), r);
     }
 
@@ -1114,6 +1184,7 @@
         rows: matrixRows
       },
       siteCards,
+      visibleSiteCount: visibleSites.length,
       heatmap: {
         startYmd: hmStartYmd,
         endYmd: hmEndYmd,
