@@ -2,7 +2,7 @@
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
-- **最新里程碑**：`Ian` 顯示名稱統一改為 `Lan`（`?v=20261219_6`，保留 `id: 'ian'` 與 `lan`/`ian`/`hugo_bro` 別名合併零變動）｜前項：新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）
+- **最新里程碑**：`Ian` 顯示名稱統一改為 `Lan` ＋ `sessionStorage` 快取鍵綁定 `ASSET_VERSION`（`?v=20261219_7`，保留 `id: 'ian'` 與 `lan`/`ian`/`hugo_bro` 別名合併零變動）｜前項：新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）
 - **禁止回退清單**：
   - 嚴禁加入任何 Firebase RTDB 寫入呼叫（`PUT`/`POST`/`PATCH`/`DELETE`）
   - 嚴禁導入外部 CDN 腳本或樣式

@@ -15,7 +15,7 @@
 
   const FIREBASE_DB_URL =
     'https://math-review-6-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const ASSET_VERSION = '20261219_6';
+  const ASSET_VERSION = '20261219_7';
   const EXCLUDED_REPOS = ['Tiger_5th-2-nd', 'pixel-game'];
 
   const GRADE_GROUPS = [

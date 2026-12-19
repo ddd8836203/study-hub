@@ -3,7 +3,7 @@
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
 - **架構模式**：Zero-Build Vanilla HTML/CSS/JS + Inline SVG + Read-Only Firebase RTDB REST
-- **資源版本號**：`?v=20261219_6`
+- **資源版本號**：`?v=20261219_7`
 - **下一步待辦**：已結案；後續擴充新站點僅需維護 `config/sites.js`（既有 `*_logs` 亦會自動偵測）
 
 ---

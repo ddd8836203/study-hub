@@ -461,7 +461,8 @@
     const allowedLogsSet = opts.allowedLogsNodes
       ? new Set(Array.from(opts.allowedLogsNodes))
       : null;
-    const discCacheKey = `${DISC_CACHE_KEY}_${scopeKey}`;
+    const ver = (config && config.ASSET_VERSION) || 'v0';
+    const discCacheKey = `${DISC_CACHE_KEY}_${ver}_${scopeKey}`;
 
     if (!bypassCache) {
       const cached = readCache(storage, discCacheKey, DISC_CACHE_TTL_MS);
@@ -625,7 +626,8 @@
 
     const qStart = Math.min(Number(startMs), Number(prevStartMs || startMs));
     const qEnd = Math.max(Number(endMs), Number(prevEndMs || endMs));
-    const cacheKey = `${CACHE_PREFIX}${scopeKey}_${qStart}_${qEnd}_${includeTest ? 't1' : 't0'}`;
+    const ver = (config && config.ASSET_VERSION) || 'v0';
+    const cacheKey = `${CACHE_PREFIX}${ver}_${scopeKey}_${qStart}_${qEnd}_${includeTest ? 't1' : 't0'}`;
 
     if (!bypassCache) {
       const cached = readCache(storage, cacheKey, CACHE_TTL_MS);
