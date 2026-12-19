@@ -2,7 +2,7 @@
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
 - **最後更新日期**：2026-12-19
-- **最新里程碑**：`P0 ~ P5` 全數驗收結案（`?v=20261219_3`，`verify_static.js`、`verify_engine.js --live` 與三解析度 Browser E2E 通過，本地 Git Repo `main` 已提交，未 push）
+- **最新里程碑**：`P0 ~ P5` 全數驗收結案並已推送至 `https://github.com/ddd8836203/study-hub`，啟用 GitHub Pages（`https://ddd8836203.github.io/study-hub/`，`?v=20261219_3`）
 - **禁止回退清單**：
   - 嚴禁加入任何 Firebase RTDB 寫入呼叫（`PUT`/`POST`/`PATCH`/`DELETE`）
   - 嚴禁導入外部 CDN 腳本或樣式
