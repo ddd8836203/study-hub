@@ -1,9 +1,9 @@
 # 家庭學習總控台 (`study-hub`) — 技術架構與設計決策 (`web_architecture_and_design.log`)
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
-- **最後更新日期**：2026-12-19
+- **最後更新日期**：2026-12-23
 - **架構模式**：Zero-Build Vanilla HTML/CSS/JS + Inline SVG + Read-Only Firebase RTDB REST
-- **資源版本號**：`?v=20261219_9`
+- **資源版本號**：`?v=20261223_1`
 - **下一步待辦**：Warm Archival Study Ledger 去 AI 味精修已定版微調（`?v=20261219_9`），合併 `main` 並推播至 GitHub Pages
 
 ---
@@ -11,7 +11,7 @@
 ## 🧭 一、錨點索引大綱 (Indexed Outline)
 - [#ARCH-01] 兩段式 RTDB 唯讀拉取與 `$key` 時間區間查詢架構。
 - [#WHY-01] `slow`（想很久）計入答對且獨立著色，避免掩蓋半熟觀念。
-- [#WHY-02] 異質欄位正規化（`g2_math` 之 `wrong`、`g1_spelling` 之 `r`）與帳號別名合併（`Lucas`/`lucas`、`lan`/`ian`/`hugo_bro`→`Lan`）。
+- [#WHY-02] 異質欄位正規化（`g2_math` 之 `wrong`、`g1_spelling` 之 `r`）與帳號別名合併（`Lucas`/`lucas`、`lan`/`ian`/`hugo_bro`→`Ian`）。
 - [#WHY-03] 全站顯式鎖定 `Asia/Taipei` (`+08:00`)，避免跨時區週邊界偏移。
 - [#WHY-04] 防 Firebase RTDB 429 限流策略（略過 `*_users`、跳過 `test*`、節流＋單次重試＋記憶體視窗秒切）。
 - [#WHY-05] 群組隔離視圖模式（`?g=hm72k`）：網路層與聚合層雙重白名單過濾，且無效群組碼絕不降級。
@@ -32,7 +32,7 @@
 
 ### [#WHY-02] 異質欄位正規化與帳號別名合併
 - 實測 `g2_math_logs` 使用 `res: 'wrong'`，`g1_spelling_logs` 使用 `r: 'ok'|'bad'`；統一透過 `normalizeResult()` 收斂。
-- 實測一年級國數用 `Lucas`、一年級 Spelling Bee 用 `lucas`、二年級國數內部鍵為 `Lan`（顯示名稱統一為 `Lan`，相容 `ian`/`hugo_bro`）；統一透過 `config/sites.js` `ALIAS_MAP` 合併。
+- 實測一年級國數用 `Lucas`、一年級 Spelling Bee 用 `lucas`、二年級國數內部鍵為 `Lan`（顯示名稱統一為 `Ian` 大寫 `I`，相容 `lan`/`ian`/`hugo_bro`）；統一透過 `config/sites.js` `ALIAS_MAP` 合併。
 
 ### [#WHY-03] 全站顯式鎖定 `Asia/Taipei` (`+08:00`)
 - 不使用 `new Date().toISOString().slice(0, 10)`，所有日期鍵與週一～週日邊界一律透過 `+08:00` 偏移與 `Intl.DateTimeFormat` 計算。

@@ -15,7 +15,7 @@
 
   const FIREBASE_DB_URL =
     'https://math-review-6-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const ASSET_VERSION = '20261219_7';
+  const ASSET_VERSION = '20261223_1';
   const EXCLUDED_REPOS = ['Tiger_5th-2-nd', 'pixel-game'];
 
   const GRADE_GROUPS = [
@@ -377,7 +377,7 @@
     },
     {
       id: 'ian',
-      name: 'Lan',
+      name: 'Ian',
       icon: '🦁',
       grade: 'g2',
       gradeLabel: '二年級',

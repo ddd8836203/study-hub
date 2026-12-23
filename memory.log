@@ -1,13 +1,13 @@
 # 家庭學習總控台 (`study-hub`) — 跨視窗執行記憶 (`memory.log`)
 
 ## ⚡ 0. 當下狀態快照 (TL;DR Current Snapshot)
-- **最後更新日期**：2026-12-19
-- **最新里程碑**：**Warm Archival Study Ledger** 去 AI 味精修＋最終微調完成（`?v=20261219_9`，合併 `main` 並 push `origin`；還原 Tag：`pre-ui-polish`）｜前項：`Ian` 改名 `Lan` ＋ `ASSET_VERSION` 快取鍵（`?v=20261219_7`）
+- **最後更新日期**：2026-12-23
+- **最新里程碑**：校正顯示名稱 `Lan` → `Ian`（大寫 `I`，底層 RTDB ID `Lan` 零異動，`?v=20261223_1`）｜前項：Warm Archival Study Ledger 精修（`?v=20261219_9`）
 - **禁止回退清單**：
   - 嚴禁加入任何 Firebase RTDB 寫入呼叫（`PUT`/`POST`/`PATCH`/`DELETE`）
   - 嚴禁導入外部 CDN 腳本或樣式
   - 嚴禁把 `Tiger_5th-2-nd` 或 `pixel-game` 放回入口站點清單
-  - 嚴禁移除 `g2_math` (`wrong`)、`g1_spelling` (`r`) 正規化或 `Lucas`/`lucas`、`lan`/`ian`/`hugo_bro`→`Lan` 合併邏輯
+  - 嚴禁移除 `g2_math` (`wrong`)、`g1_spelling` (`r`) 正規化或 `Lucas`/`lucas`、`lan`/`ian`/`hugo_bro`→`Ian`（顯示名）合併邏輯
   - 未經使用者明確確認嚴禁 `git push`
 
 ---
@@ -17,6 +17,7 @@
 - [#MEM-02] 2026-12-19 P0~P5 全線結案驗收通過（`?v=20261219_3`）與 Live RTDB 實測數據紀錄。
 - [#MEM-03] 2026-12-19 新增群組隔離視圖 `?g=hm72k`（`?v=20261219_5`）與三情境 E2E 驗收紀錄。
 - [#MEM-04] 2026-12-19 安裝 `.agents/skills/`（3+1）並完成 `study-hub` Warm Archival 去 AI 味精修＋最終微調合併 `main`（`?v=20261219_9`）。
+- [#MEM-05] 2026-12-23 校正顯示名稱 `Lan` → `Ian`（大寫 `I`，`?v=20261223_1`），底層 Firebase `Lan` 紀錄零變動。
 
 ---
 
@@ -45,3 +46,7 @@
 - 首輪精修（`?v=20261219_8`）完成暖紙＋深松青配色、分段軌道頁籤、柔色圓角圖示徽章、安靜 `.btn-visit`、inline SVG 與無障礙補齊；終輪微調（`?v=20261219_9`）補上 `icon.svg?v=` 防快取、`全部主要` 與 `明細` 單色 SVG、CSS `.status-dot`、微調 `--primary-soft`/`--primary-border` 與手機單列 `.tab-group`／`.kpi-sub`。
 - **雙軌驗收**：`verify_static.js` 與 `verify_engine.js` 全數 PASS（exit `0`）；Browser 實測桌機 `1280×900` 與手機 `390×844` Console `0` Error、無水平溢位、深松青圖示與單列頁籤正常。
 - **發布**：fast-forward 合併 `feat/ui-polish` 至 `main` 並 push 至 `origin/main`（保留還原標籤 `pre-ui-polish`）。
+
+### [#MEM-05] 2026-12-23 校正顯示名稱 `Lan` → `Ian`（`?v=20261223_1`）
+- 確認學員正確英文名為 **`Ian`（大寫 `I`）**，將 `config/sites.js` `id: 'ian'` 之 `name` 由 `'Lan'` 改回 `'Ian'`（保留 `aliases: ['lan', 'ian', 'hugo_bro']` 與 Firebase `Lan` 節點讀取相容），靜態資源版號推進至 `?v=20261223_1`。
+- 同步更新 `tests/verify_engine.js`、`tests/verify_static.js` 斷言，雙雙通過後推送至 GitHub Pages。
